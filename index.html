@@ -25,6 +25,7 @@ const show = async (file) => { say("Открываю…", "Большой фай
   document.open(); document.write(html); document.close(); };
 document.getElementById("f").addEventListener("change", (e) => { if (e.target.files[0]) show(e.target.files[0]); });
 // Only a local file may hand itself over (its origin is not a web address), never another site.
+navigator.serviceWorker?.register("sw.js").catch(() => {}); // tools/gyro_page_sw.js: the page stays in the phone, the next time no network is needed
 let taken = false;
 addEventListener("message", (e) => { if (taken || !opener || e.source !== opener || /^https?:/.test(e.origin) || !(e.data?.tour instanceof Blob)) return; taken = true; show(e.data.tour); });
 if (opener) { say("Открываю…", "Если ничего не происходит, выберите файл сами."); opener.postMessage("gyro-page-ready", "*"); }
