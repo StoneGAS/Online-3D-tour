@@ -1,7 +1,3 @@
-// Keeps gyro_page.html in the phone after the first visit: later it opens without the network, and a newer copy is fetched behind the scenes.
-// On the site it lies next to the page as sw.js.
-const KEEP = "gyro-page", fresh = async () => { const r = await fetch("./", { cache: "no-cache" }); if (r.ok) await (await caches.open(KEEP)).put("./", r.clone()); return r; };
-self.addEventListener("install", (e) => { self.skipWaiting(); e.waitUntil(fresh()); });
-self.addEventListener("activate", (e) => e.waitUntil(self.clients.claim()));
-self.addEventListener("fetch", (e) => { if (e.request.mode !== "navigate") return; const net = fresh(); e.waitUntil(net.catch(() => {}));
-  e.respondWith(caches.match("./", { cacheName: KEEP }).then((r) => r || net)); });
+// The page is no longer kept in the phone: this wipes a copy saved on 25.12.2026 and switches itself off.
+self.addEventListener("install", () => self.skipWaiting());
+self.addEventListener("activate", (e) => e.waitUntil((async () => { await caches.delete("gyro-page"); await self.registration.unregister(); })()));
